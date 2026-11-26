@@ -6,6 +6,8 @@ socket-server
 
 Backend application for [TutorCruncher's](https://tutorcruncher.com) web integration.
 
+**Current Manager:** Nobody, as this is being replaced soon.
+
 # LICENSE
 
 Copyright TutorCruncher ltd. 2017 - 2022.
