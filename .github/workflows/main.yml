@@ -49,9 +49,7 @@ jobs:
       run: make lint
 
     - name: test
-      run: |
-        (sleep 50; psql "$DATABASE_URL" -c "select pid, application_name, state, wait_event_type, wait_event, backend_xid, left(query, 90) as query from pg_stat_activity where datname = 'socket_test'" -c "select pid, locktype, relation::regclass, mode, granted from pg_locks where not granted or locktype = 'transactionid'") &
-        make test
+      run: make test
       env:
         AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
         AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}

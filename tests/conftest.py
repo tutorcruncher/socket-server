@@ -348,6 +348,15 @@ async def geocoding_view(request):
     return json_response(loc, status=status)
 
 
+@pytest.fixture
+def loop(event_loop):
+    """
+    pytest-toolbox and pytest-aiohttp both define a `loop` fixture and the plugin pytest loads last wins. Toolbox's
+    is a second event loop, so the fixtures using it hang waiting on the app's database calls: use pytest-asyncio's.
+    """
+    return event_loop
+
+
 @pytest.fixture(name='redis')
 async def _fix_redis(settings):
     addr = settings.redis_settings.host, settings.redis_settings.port
