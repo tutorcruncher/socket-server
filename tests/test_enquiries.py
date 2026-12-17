@@ -150,6 +150,8 @@ async def test_get_enquiry_number(cli, company, other_server):
         'required': True,
         'label': 'Hours per week',
         'help_text': 'xxx',
+        'min_value': -9223372036854775807,
+        'max_value': 9223372036854775807,
         'max_digits': 21,
         'decimal_places': 2,
         'sort_index': 1000,
