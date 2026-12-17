@@ -137,6 +137,81 @@ async def test_post_enquiry_datetime(cli, company, other_server, worker):
     ] == other_server.app['request_log']
 
 
+async def test_get_enquiry_number(cli, company, other_server):
+    other_server.app['extra_attributes'] = 'number'
+    r = await cli.get(cli.server.app.router['enquiry'].url_for(company=company.public_key))
+    assert r.status == 200, await r.text()
+    data = await r.json()
+    number_field = next(f for f in data['visible'] if f['field'] == 'hours-per-week')
+    assert number_field == {
+        'field': 'hours-per-week',
+        'type': 'decimal',
+        'prefix': 'attributes',
+        'required': True,
+        'label': 'Hours per week',
+        'help_text': 'xxx',
+        'max_digits': 21,
+        'decimal_places': 2,
+        'sort_index': 1000,
+    }
+
+
+async def test_post_enquiry_number(cli, company, other_server, worker):
+    other_server.app['extra_attributes'] = 'number'
+    url = cli.server.app.router['enquiry'].url_for(company=company.public_key)
+    for hours, expected in ((3.5, '3.5'), ('3.25', '3.25'), (4, '4')):
+        data = {
+            'client_name': 'Cat Flap',
+            'grecaptcha_response': 'good' * 5,
+            'attributes': {'hours-per-week': hours, 'tutor-rating': 4},
+        }
+        r = await cli.post(url, data=json.dumps(data), headers={'User-Agent': 'Testing Browser'})
+        assert r.status == 201, await r.text()
+        await worker.run_check()
+        assert other_server.app['request_log'][-1] == (
+            'enquiry_post',
+            {
+                'client_name': 'Cat Flap',
+                'user_agent': 'Testing Browser',
+                'ip_address': None,
+                'http_referrer': None,
+                'terms_and_conditions': False,
+                'attributes': {'hours-per-week': expected, 'tutor-rating': '4'},
+            },
+        )
+
+
+async def test_post_enquiry_number_invalid(cli, company, other_server, worker):
+    other_server.app['extra_attributes'] = 'number'
+    url = cli.server.app.router['enquiry'].url_for(company=company.public_key)
+    data = {
+        'client_name': 'Cat Flap',
+        'grecaptcha_response': 'good' * 5,
+        'attributes': {'hours-per-week': '3.555', 'tutor-rating': 7},
+    }
+    r = await cli.post(url, data=json.dumps(data), headers={'User-Agent': 'Testing Browser'})
+    assert r.status == 400, await r.text()
+    assert await r.json() == {
+        'details': [
+            {
+                'ctx': {'decimal_places': 2},
+                'loc': ['hours-per-week'],
+                'msg': 'ensure that there are no more than 2 decimal places',
+                'type': 'value_error.decimal.max_places',
+            },
+            {
+                'ctx': {'limit_value': 5},
+                'loc': ['tutor-rating'],
+                'msg': 'ensure this value is less than or equal to 5',
+                'type': 'value_error.number.not_le',
+            },
+        ],
+        'status': 'invalid attribute data',
+    }
+    await worker.run_check()
+    assert other_server.app['request_log'] == ['enquiry_options']
+
+
 async def test_post_enquiry_invalid_attributes(cli, company, other_server, worker):
     other_server.app['extra_attributes'] = 'default'
     data = {

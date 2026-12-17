@@ -135,6 +135,31 @@ async def enquiry_options_view(request):
                 'sort_index': 1001,
             },
         }
+    elif extra_attributes == 'number':
+        # TutorCruncher describes a Number custom field as a DRF DecimalField
+        attribute_children = {
+            'hours-per-week': {
+                'type': 'decimal',
+                'required': True,
+                'read_only': False,
+                'label': 'Hours per week',
+                'help_text': 'xxx',
+                'max_digits': 21,
+                'decimal_places': 2,
+                'sort_index': 1000,
+            },
+            'tutor-rating': {
+                'type': 'decimal',
+                'required': False,
+                'read_only': False,
+                'label': 'Tutor rating',
+                'max_digits': 3,
+                'decimal_places': 1,
+                'min_value': 0,
+                'max_value': 5,
+                'sort_index': 1001,
+            },
+        }
     elif extra_attributes == 'all_optional':
         attribute_children = {
             'how-did-you-hear-about-us': {
