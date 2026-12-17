@@ -135,6 +135,33 @@ async def enquiry_options_view(request):
                 'sort_index': 1001,
             },
         }
+    elif extra_attributes == 'number':
+        # TutorCruncher describes a Number custom field as a DRF DecimalField
+        attribute_children = {
+            'hours-per-week': {
+                'type': 'decimal',
+                'required': True,
+                'read_only': False,
+                'label': 'Hours per week',
+                'help_text': 'xxx',
+                'min_value': -9223372036854775807,
+                'max_value': 9223372036854775807,
+                'max_digits': 21,
+                'decimal_places': 2,
+                'sort_index': 1000,
+            },
+            'tutor-rating': {
+                'type': 'decimal',
+                'required': False,
+                'read_only': False,
+                'label': 'Tutor rating',
+                'min_value': 0,
+                'max_value': 5,
+                'max_digits': 20,
+                'decimal_places': 2,
+                'sort_index': 1001,
+            },
+        }
     elif extra_attributes == 'all_optional':
         attribute_children = {
             'how-did-you-hear-about-us': {
@@ -319,6 +346,15 @@ async def geocoding_view(request):
             'status': 'INVALID_REQUEST',
         }
     return json_response(loc, status=status)
+
+
+@pytest.fixture
+def loop(event_loop):
+    """
+    pytest-toolbox and pytest-aiohttp both define a `loop` fixture and the plugin pytest loads last wins. Toolbox's
+    is a second event loop, so the fixtures using it hang waiting on the app's database calls: use pytest-asyncio's.
+    """
+    return event_loop
 
 
 @pytest.fixture(name='redis')
